@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════
-//  Satellite Intelligence System  ·  Frontend Controller  ·  v3.1.0
+//  GeoSatellite Intelligence  ·  Frontend Controller  ·  v3.1.0
 //  Pure vanilla JS — Modular Multi-Page Geospatial Intelligence
 // ═══════════════════════════════════════════════════════════════
 
@@ -914,7 +914,7 @@ function askAI(optionalText) {
 
   const payload = {
     message: msg,
-    domain: hasRuns ? latestRep.domain : 'Satellite Earth Observation Intelligence',
+    domain: hasRuns ? latestRep.domain : 'GeoSatellite Intelligence',
     metrics: hasRuns ? (latestRep.metrics || {}) : {
       status: "Awaiting Run",
       note: "No scene has been processed yet in current session"
@@ -1173,7 +1173,7 @@ function downloadReportById(id) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `geowatch_${rep.id.toLowerCase()}_report.json`;
+  a.download = `geosatellite_${rep.id.toLowerCase()}_report.json`;
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -1184,7 +1184,7 @@ function downloadAllReports() {
     return;
   }
   const consolidated = {
-    platform: 'Satellite Intelligence System',
+    platform: 'GeoSatellite Intelligence',
     export_timestamp: new Date().toISOString(),
     total_verified_reports: sessionState.reports.length,
     reports: sessionState.reports
@@ -1194,7 +1194,7 @@ function downloadAllReports() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'geowatch_verified_reports_all.json';
+  a.download = 'geosatellite_verified_reports_all.json';
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -1211,7 +1211,7 @@ function copyBrief() {
   const latest = sessionState.reports.length > 0 ? sessionState.reports[0] : null;
   const text = latest
     ? [
-        'SATELLITE ANALYSIS BRIEFING',
+        'GEOSATELLITE INTELLIGENCE BRIEFING',
         '═'.repeat(42),
         `Report ID: ${latest.id}`,
         `Domain: ${latest.domain}`,
@@ -1221,7 +1221,7 @@ function copyBrief() {
         latest.brief || ''
       ].join('\n')
     : [
-        'SATELLITE ANALYSIS BRIEFING',
+        'GEOSATELLITE INTELLIGENCE BRIEFING',
         '═'.repeat(42),
         'No live analysis executed yet in this session.',
         'Run an assessment in Change Detection, Urban Analysis, Disaster Response, or Agriculture to generate verified telemetry.'
@@ -1250,7 +1250,7 @@ function copyBrief() {
 }
 
 // ─── API Key Management ─────────────────────────────────────
-let geminiApiKey = localStorage.getItem('geowatch_gemini_key') || '';
+let geminiApiKey = localStorage.getItem('geosatellite_gemini_key') || localStorage.getItem('geowatch_gemini_key') || '';
 
 function detectKeyProviderLabel(key) {
   const k = (key || '').trim();
@@ -1350,13 +1350,14 @@ function closeApiKeyModal() {
 function saveApiKey() {
   const input = document.getElementById('input-api-key');
   geminiApiKey = (input ? input.value.trim() : '');
-  localStorage.setItem('geowatch_gemini_key', geminiApiKey);
+  localStorage.setItem('geosatellite_gemini_key', geminiApiKey);
   updateApiKeyUI();
   closeApiKeyModal();
 }
 
 function clearApiKey() {
   geminiApiKey = '';
+  localStorage.removeItem('geosatellite_gemini_key');
   localStorage.removeItem('geowatch_gemini_key');
   const input = document.getElementById('input-api-key');
   if (input) input.value = '';
