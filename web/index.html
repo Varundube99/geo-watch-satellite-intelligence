@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Satellite Intelligence Platform</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+tailwind.config={theme:{extend:{fontFamily:{sans:['Plus Jakarta Sans','system-ui','sans-serif']},colors:{brand:{50:'#f0fdf4',100:'#dcfce7',200:'#bbf7d0',500:'#22c55e',600:'#16a34a',700:'#15803d',800:'#166534',900:'#14532d'}}}}}
+</script>
+<style>
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:#f1f5f9}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:99px}
+.sidebar-link{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;font-size:14px;font-weight:500;color:#475569;cursor:pointer;transition:all .15s}
+.sidebar-link:hover{background:#f1f5f9}
+.sidebar-link.active{background:#16a34a;color:#fff;font-weight:600}
+.sidebar-link.active i{color:#fff!important}
+.kpi-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px 20px;display:flex;align-items:center;gap:14px}
+.suite-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;cursor:pointer;transition:all .2s}
+.suite-card:hover{border-color:#bbf7d0;box-shadow:0 4px 20px -4px rgba(22,163,74,.12)}
+.metric-row{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #f1f5f9}
+.metric-row:last-child{border-bottom:none}
+.slider-container{position:relative;overflow:hidden;border-radius:16px;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+.slider-container img{display:block;width:100%;height:100%;object-fit:cover}
+.slider-clip{position:absolute;top:0;left:0;bottom:0;overflow:hidden}
+.slider-clip img{position:absolute;top:0;left:0;width:var(--full-w);height:100%;object-fit:cover}
+.slider-line{position:absolute;top:0;bottom:0;width:3px;background:#fff;z-index:20;transform:translateX(-50%);box-shadow:0 0 8px rgba(0,0,0,.35)}
+.slider-knob{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;background:#fff;border:3px solid #16a34a;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.25);z-index:21}
+.chat-user{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:16px 16px 4px 16px;padding:12px 18px;max-width:500px;font-size:14px;color:#14532d}
+.chat-ai{background:#fff;border:1px solid #e2e8f0;border-radius:4px 16px 16px 16px;padding:20px;max-width:700px;font-size:14px;color:#334155}
+.finding-card{background:linear-gradient(135deg,#fdf2f8,#fce7f3);border:1px solid #fbcfe8;border-radius:16px;padding:20px;display:grid;grid-template-columns:auto 1fr 1fr;gap:16px}
+.thumb-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;cursor:pointer;transition:all .15s}
+.thumb-card:hover{border-color:#16a34a;box-shadow:0 2px 12px -2px rgba(22,163,74,.15)}
+.page{display:none!important}.page.active{display:block!important}#page-assistant.page.active{display:flex!important}
+</style>
+</head>
+
+<body class="bg-gray-50 text-slate-800 antialiased min-h-screen">
+
+<!-- ======================= LANDING PAGE ======================= -->
+<div id="page-landing" class="page active">
+  <!-- Navbar -->
+  <nav class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+    </div>
+    <div class="flex items-center gap-3">
+      <button onclick="go('dashboard')" class="text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 px-5 py-2.5 rounded-xl shadow-sm transition">Get Started</button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <div class="max-w-7xl mx-auto px-6 pt-8 pb-16 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+    <div class="space-y-6">
+      <span class="inline-flex items-center gap-2 text-xs font-semibold text-brand-700 bg-brand-50 border border-brand-200 rounded-full px-3.5 py-1.5">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> AI-Powered Satellite Intelligence
+      </span>
+      <h1 class="text-5xl lg:text-[56px] font-extrabold text-slate-900 leading-[1.1] tracking-tight">Understand Earth's<br>Changes with AI</h1>
+      <p class="text-slate-500 text-base leading-relaxed max-w-md">Detect, analyse and interpret geographical changes from satellite imagery for disaster response, urban development and agricultural monitoring.</p>
+      <div class="flex items-center gap-4 pt-1">
+        <button onclick="go('dashboard')" class="flex items-center gap-2 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 px-6 py-3 rounded-xl shadow-md shadow-brand-600/20 transition">Explore Platform <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+      </div>
+    </div>
+    <!-- Globe visual -->
+    <div class="relative flex justify-center">
+      <div class="w-full max-w-md aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border border-white/50 relative bg-slate-900">
+        <img src="/samples/urban_post.png" class="w-full h-full object-cover" alt="">
+        <div class="absolute inset-0 bg-gradient-to-tr from-green-900/70 via-green-800/30 to-cyan-400/20"></div>
+        <div class="absolute top-5 right-5 bg-white/90 backdrop-blur px-3 py-2 rounded-xl shadow-lg flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg bg-brand-100 flex items-center justify-center"><i data-lucide="satellite" class="w-4 h-4 text-brand-700"></i></div>
+          <div><div class="text-[11px] font-bold text-slate-800">HR-SemiCDNet</div><div class="text-[10px] text-brand-600 font-medium">0.5m/px Resolution</div></div>
+        </div>
+        <div class="absolute inset-0 flex items-center justify-center">
+          <div class="w-32 h-32 border-2 border-dashed border-green-400/70 rounded-xl rotate-6 animate-pulse flex items-center justify-center">
+            <span class="bg-slate-900/80 text-white text-[10px] font-mono font-semibold px-2 py-1 rounded-md border border-green-500/50">AI DETECT: 67 BLDGS</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 Bottom Cards -->
+  <div class="max-w-7xl mx-auto px-6 pb-16 grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div onclick="go('urban')" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-brand-300 transition cursor-pointer">
+      <div class="w-11 h-11 rounded-xl bg-brand-50 flex items-center justify-center mb-4"><i data-lucide="building-2" class="w-5 h-5 text-brand-700"></i></div>
+      <div class="font-bold text-slate-900 mb-1">Urban Development</div>
+      <p class="text-sm text-slate-500 leading-relaxed">Track construction, road expansion and land-use changes.</p>
+    </div>
+    <div onclick="go('disaster')" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-brand-300 transition cursor-pointer">
+      <div class="w-11 h-11 rounded-xl bg-red-50 flex items-center justify-center mb-4"><i data-lucide="alert-triangle" class="w-5 h-5 text-red-600"></i></div>
+      <div class="font-bold text-slate-900 mb-1">Disaster Response</div>
+      <p class="text-sm text-slate-500 leading-relaxed">Assess earthquakes, floods, wildfires and cyclone impacts.</p>
+    </div>
+    <div onclick="go('agriculture')" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-brand-300 transition cursor-pointer">
+      <div class="w-11 h-11 rounded-xl bg-emerald-50 flex items-center justify-center mb-4"><i data-lucide="sprout" class="w-5 h-5 text-emerald-600"></i></div>
+      <div class="font-bold text-slate-900 mb-1">Precision Agriculture</div>
+      <p class="text-sm text-slate-500 leading-relaxed">Monitor crop health, harvest status and farmland dynamics.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= APP SHELL (sidebar + content) ======================= -->
+<div id="app-shell" class="min-h-screen" style="display:none">
+<div class="flex min-h-screen">
+
+  <!-- SIDEBAR -->
+  <aside class="w-60 bg-white border-r border-slate-200 flex flex-col p-4 shrink-0 sticky top-0 h-screen overflow-y-auto">
+    <div>
+      <div class="space-y-1 pt-2" id="sidebar-nav">
+        <div class="sidebar-link" data-nav="landing" onclick="go('landing')">Home</div>
+        <div class="sidebar-link active" data-nav="dashboard" onclick="go('dashboard')">Dashboard</div>
+        <div class="sidebar-link" data-nav="detection" onclick="go('detection')">Change Detection</div>
+        <div class="sidebar-link" data-nav="urban" onclick="go('urban')">Urban Analysis</div>
+        <div>
+          <div class="sidebar-link justify-between" id="nav-disaster-toggle" data-nav="disaster" onclick="toggleDisasterMenu()">
+            <span>Disaster Response</span>
+            <span id="disaster-chevron" class="text-xs opacity-60 transition-transform duration-200">&#9662;</span>
+          </div>
+          <div id="disaster-submenu" class="hidden space-y-0.5 pl-3 mt-1 ml-2 border-l-2 border-slate-100">
+            <div class="sidebar-link text-[13px]" data-nav="disaster-earthquake" onclick="goDisaster('earthquake')">Earthquake</div>
+            <div class="sidebar-link text-[13px]" data-nav="disaster-flood" onclick="goDisaster('flood')">Flood</div>
+            <div class="sidebar-link text-[13px]" data-nav="disaster-cyclone" onclick="goDisaster('cyclone')">Cyclone</div>
+            <div class="sidebar-link text-[13px]" data-nav="disaster-wildfire" onclick="goDisaster('wildfire')">Wildfire</div>
+          </div>
+        </div>
+        <div class="sidebar-link" data-nav="agriculture" onclick="go('agriculture')">Agriculture</div>
+        <div class="sidebar-link" data-nav="assistant" onclick="go('assistant')">AI Assistant</div>
+        <div class="sidebar-link" data-nav="reports" onclick="go('reports')">Reports</div>
+        <div class="sidebar-link" data-nav="datasets" onclick="go('datasets')">Datasets</div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 overflow-y-auto">
+
+    <!-- ====== DASHBOARD PAGE ====== -->
+    <div id="page-dashboard" class="page active p-8 max-w-6xl mx-auto space-y-7">
+      <!-- Header -->
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">Geospatial Intelligence Dashboard</h1>
+          <p class="text-sm text-slate-500 mt-0.5">Satellite change intelligence at your fingertips.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 bg-brand-50 border border-brand-200 rounded-full px-3 py-1">
+            <i data-lucide="satellite" class="w-3.5 h-3.5 text-brand-600"></i> Sentinel-2 / Landsat Active
+          </span>
+        </div>
+      </div>
+
+      <!-- KPI Row -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="kpi-card"><div class="w-10 h-10 rounded-xl bg-brand-50 flex items-center justify-center shrink-0"><i data-lucide="activity" class="w-5 h-5 text-brand-600"></i></div><div><div class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Analyses Run</div><div class="text-xl font-extrabold text-slate-900" id="dash-kpi-analyses">0</div></div></div>
+        <div class="kpi-card"><div class="w-10 h-10 rounded-xl bg-sky-50 flex items-center justify-center shrink-0"><i data-lucide="globe-2" class="w-5 h-5 text-sky-600"></i></div><div><div class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Areas Monitored</div><div class="text-xl font-extrabold text-slate-900" id="dash-kpi-area">0.0 km²</div></div></div>
+        <div class="kpi-card"><div class="w-10 h-10 rounded-xl bg-violet-50 flex items-center justify-center shrink-0"><i data-lucide="layers" class="w-5 h-5 text-violet-600"></i></div><div><div class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Changes Detected</div><div class="text-xl font-extrabold text-slate-900" id="dash-kpi-changes">0.0 km²</div></div></div>
+        <div class="kpi-card"><div class="w-10 h-10 rounded-xl bg-teal-50 flex items-center justify-center shrink-0"><i data-lucide="file-check-2" class="w-5 h-5 text-teal-600"></i></div><div><div class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Reports Generated</div><div class="text-xl font-extrabold text-slate-900" id="dash-kpi-reports">0</div></div></div>
+      </div>
+
+      <!-- Start New Analysis Banner -->
+      <div class="relative bg-slate-900 rounded-2xl overflow-hidden p-8 text-white">
+        <div class="absolute inset-0 opacity-30"><img src="/samples/flood_post.png?v=2" class="w-full h-full object-cover" alt=""></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-brand-900/90 via-slate-900/85 to-transparent"></div>
+        <div class="relative z-10 max-w-lg space-y-3">
+          <h2 class="text-2xl font-extrabold">Start a New Analysis</h2>
+          <p class="text-sm text-slate-300 leading-relaxed">Upload pre-event and post-event satellite images to detect and analyse changes.</p>
+          <button onclick="openUploadModal()" class="mt-2 flex items-center gap-2 text-sm font-bold text-brand-700 bg-white hover:bg-slate-100 px-5 py-2.5 rounded-xl shadow transition"><i data-lucide="plus" class="w-4 h-4"></i> New Analysis</button>
+        </div>
+        <!-- Floating satellite icon -->
+        <div class="absolute top-6 right-8 z-10 opacity-60"><i data-lucide="satellite" class="w-16 h-16 text-brand-300"></i></div>
+      </div>
+
+      <!-- Analysis Suites -->
+      <div>
+        <h2 class="text-lg font-bold text-slate-900 mb-4">Analysis Suites</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div onclick="go('urban')" class="suite-card">
+            <div class="h-32 bg-slate-200 relative overflow-hidden"><img src="/samples/urban_post.png" class="w-full h-full object-cover" alt=""><div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div></div>
+            <div class="p-4 flex items-center justify-between">
+              <div class="flex items-center gap-3"><div class="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center"><i data-lucide="building-2" class="w-4 h-4 text-blue-600"></i></div><span class="font-semibold text-sm text-slate-900">Urban Development</span></div>
+              <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400"></i>
+            </div>
+          </div>
+          <div onclick="go('disaster')" class="suite-card">
+            <div class="h-32 bg-slate-200 relative overflow-hidden"><img src="/samples/earthquake_post.png?v=2" class="w-full h-full object-cover" alt=""><div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div></div>
+            <div class="p-4 flex items-center justify-between">
+              <div class="flex items-center gap-3"><div class="w-9 h-9 rounded-xl bg-red-50 flex items-center justify-center"><i data-lucide="alert-triangle" class="w-4 h-4 text-red-600"></i></div><span class="font-semibold text-sm text-slate-900">Disaster Response</span></div>
+              <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400"></i>
+            </div>
+          </div>
+          <div onclick="go('agriculture')" class="suite-card">
+            <div class="h-32 bg-slate-200 relative overflow-hidden"><img src="/samples/agriculture_post.png?v=2" class="w-full h-full object-cover" alt=""><div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div></div>
+            <div class="p-4 flex items-center justify-between">
+              <div class="flex items-center gap-3"><div class="w-9 h-9 rounded-xl bg-emerald-50 flex items-center justify-center"><i data-lucide="sprout" class="w-4 h-4 text-emerald-600"></i></div><span class="font-semibold text-sm text-slate-900">Agriculture &amp; Farmland</span></div>
+              <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== CHANGE DETECTION PAGE ====== -->
+    <div id="page-detection" class="page p-8 max-w-6xl mx-auto space-y-5">
+      <!-- Header -->
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">Change Detection</h1>
+          <p class="text-sm text-slate-500 mt-0.5">Upload multi-temporal images and generate change maps with AI.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-slate-100 rounded-full px-3 py-1">
+            <i data-lucide="scan" class="w-3.5 h-3.5 text-slate-500"></i> 0.5m/px GSD
+          </span>
+        </div>
+      </div>
+
+
+      <!-- Actions Bar -->
+      <div class="flex items-center justify-between pb-1">
+        <span class="text-xs font-semibold text-slate-500 flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-brand-600"></i> Bitemporal Change Detection Grounded at 0.5m/px GSD</span>
+        <button onclick="openUploadModal()" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-dashed border-brand-500 bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-bold transition shadow-sm">
+          <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i> Custom Upload
+        </button>
+      </div>
+
+      <!-- Main: Slider + Summary -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7">
+        <!-- Slider Area -->
+        <div class="lg:col-span-7 space-y-4">
+          <div id="comp-slider" class="slider-container aspect-square bg-slate-900 border border-slate-200 shadow-lg" style="max-height:460px">
+            <img id="img-t2" src="/samples/urban_post.png" alt="T2">
+            <div class="absolute top-3 right-3 bg-slate-900/75 backdrop-blur text-white text-[11px] font-semibold px-3 py-1 rounded-lg z-10 pointer-events-none" id="label-t2">T2 – After</div>
+            <div class="slider-clip" id="slider-clip" style="width:50%">
+              <img id="img-t1" src="/samples/urban_pre.png" alt="T1">
+              <div class="absolute top-3 left-3 bg-slate-900/75 backdrop-blur text-white text-[11px] font-semibold px-3 py-1 rounded-lg z-10 pointer-events-none" id="label-t1">T1 – Before</div>
+            </div>
+            <div class="slider-line" id="slider-line" style="left:50%">
+              <div class="slider-knob"><i data-lucide="chevrons-left-right" class="w-4 h-4 text-brand-700"></i></div>
+            </div>
+          </div>
+          <!-- Thumbnails -->
+          <div class="grid grid-cols-3 gap-3">
+            <div class="thumb-card" onclick="setViewMode('heatmap')"><div class="px-3 pt-2.5 pb-1"><span class="text-[11px] font-bold text-slate-700">Change Heatmap</span></div><div class="h-20 m-2 mt-0 rounded-lg overflow-hidden bg-slate-100"><img id="thumb-heat" src="/samples/urban_post.png" class="w-full h-full object-cover" style="filter:hue-rotate(320deg) saturate(2.5) contrast(1.4)"></div></div>
+            <div class="thumb-card" onclick="setViewMode('mask')"><div class="px-3 pt-2.5 pb-1"><span class="text-[11px] font-bold text-slate-700">Binary Change Mask</span></div><div class="h-20 m-2 mt-0 rounded-lg overflow-hidden bg-slate-100"><img id="thumb-mask" src="/samples/urban_post.png" class="w-full h-full object-cover" style="filter:grayscale(1) contrast(3)"></div></div>
+            <div class="thumb-card" onclick="setViewMode('detected')"><div class="px-3 pt-2.5 pb-1"><span class="text-[11px] font-bold text-slate-700">Detected Objects</span></div><div class="h-20 m-2 mt-0 rounded-lg overflow-hidden bg-slate-100 relative"><img id="thumb-obj" src="/samples/urban_post.png" class="w-full h-full object-cover"><div class="absolute inset-1 border-2 border-brand-400 rounded pointer-events-none"></div></div></div>
+          </div>
+        </div>
+
+        <!-- Analysis Summary -->
+        <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm self-start">
+          <h2 class="text-lg font-extrabold text-slate-900 mb-5">Analysis Summary</h2>
+          <div>
+            <!-- Changed Area -->
+            <div class="metric-row">
+              <div class="w-9 h-9 rounded-xl bg-violet-50 flex items-center justify-center shrink-0"><i data-lucide="sparkles" class="w-4 h-4 text-violet-600"></i></div>
+              <div><div class="text-[11px] text-slate-500 font-medium">Changed Area</div><div class="text-base font-extrabold text-slate-900" id="m-area">--</div></div>
+            </div>
+            <!-- New Buildings -->
+            <div class="metric-row">
+              <div class="w-9 h-9 rounded-xl bg-brand-50 flex items-center justify-center shrink-0"><i data-lucide="building-2" class="w-4 h-4 text-brand-600"></i></div>
+              <div><div class="text-[11px] text-slate-500 font-medium">New Buildings</div><div class="text-base font-extrabold text-slate-900" id="m-bldg">--</div></div>
+            </div>
+            <!-- Road Additions -->
+            <div class="metric-row">
+              <div class="w-9 h-9 rounded-xl bg-teal-50 flex items-center justify-center shrink-0"><i data-lucide="git-fork" class="w-4 h-4 text-teal-600"></i></div>
+              <div><div class="text-[11px] text-slate-500 font-medium">Road Additions</div><div class="text-base font-extrabold text-slate-900" id="m-road">--</div></div>
+            </div>
+            <!-- Canopy Loss -->
+            <div class="metric-row">
+              <div class="w-9 h-9 rounded-xl bg-green-50 flex items-center justify-center shrink-0"><i data-lucide="leaf" class="w-4 h-4 text-green-600"></i></div>
+              <div><div class="text-[11px] text-slate-500 font-medium">Canopy Loss</div><div class="text-base font-extrabold text-slate-900" id="m-canopy">--</div></div>
+            </div>
+            <!-- UHI Risk -->
+            <div class="metric-row">
+              <div class="w-9 h-9 rounded-xl bg-red-50 flex items-center justify-center shrink-0"><i data-lucide="thermometer" class="w-4 h-4 text-red-500"></i></div>
+              <div><div class="text-[11px] text-slate-500 font-medium">UHI Risk Score</div><div class="flex items-center gap-2"><span class="text-base font-extrabold text-slate-900" id="m-uhi">--</span><span id="m-uhi-badge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-500">Awaiting Run</span></div></div>
+            </div>
+          </div>
+          <details id="detection-formulas-wrap" class="hidden mt-3 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+            <summary class="font-bold text-slate-700 cursor-pointer select-none flex items-center justify-between">
+              <span>Calculation Formulas Used</span>
+              <span class="text-[10px] font-semibold text-brand-700">Show / Hide</span>
+            </summary>
+            <div id="detection-formulas" class="mt-2.5 space-y-2 text-[11px] text-slate-600"></div>
+          </details>
+          <div class="pt-4 space-y-2">
+            <button onclick="go('assistant')" class="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl transition flex items-center justify-center gap-2"><i data-lucide="bot" class="w-4 h-4"></i> Ask AI Assistant</button>
+            <button onclick="runBackendAnalysis()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition flex items-center justify-center gap-2"><i data-lucide="play" class="w-4 h-4 fill-slate-700 text-slate-700"></i> Run Deep Analysis</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== URBAN ANALYSIS PAGE ====== -->
+    <div id="page-urban" class="page p-8 max-w-6xl mx-auto space-y-5">
+      <!-- Header -->
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">Urban Analysis</h1>
+          <p class="text-sm text-slate-500 mt-0.5">Track construction, road expansion and land-use changes with AI.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button onclick="openUploadModalFor('Urban Development')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-dashed border-brand-500 bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-bold transition shadow-sm">
+            <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i> Upload Urban Scene
+          </button>
+        </div>
+      </div>
+
+
+      <!-- Main: Slider + Summary -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7">
+        <!-- Slider Area -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="slider-container aspect-square bg-slate-900 border border-slate-200 shadow-lg" style="max-height:460px">
+            <img id="urban-img-t2" src="/samples/urban_post.png" alt="T2">
+            <div class="absolute top-3 right-3 bg-slate-900/75 backdrop-blur text-white text-[11px] font-semibold px-3 py-1 rounded-lg z-10 pointer-events-none">T2 – After</div>
+            <div class="slider-clip" style="width:50%">
+              <img id="urban-img-t1" src="/samples/urban_pre.png" alt="T1">
+              <div class="absolute top-3 left-3 bg-slate-900/75 backdrop-blur text-white text-[11px] font-semibold px-3 py-1 rounded-lg z-10 pointer-events-none">T1 – Before</div>
+            </div>
+            <div class="slider-line" style="left:50%">
+              <div class="slider-knob"><i data-lucide="chevrons-left-right" class="w-4 h-4 text-brand-700"></i></div>
+            </div>
+          </div>
+          <!-- Thumbnails -->
+          <div class="grid grid-cols-3 gap-3">
+            <div class="thumb-card" onclick="setViewModeOn('urban-img-t2', 'heatmap')"><div class="px-3 pt-2.5 pb-1"><span class="text-[11px] font-bold text-slate-700">Change Heatmap</span></div><div class="h-20 m-2 mt-0 rounded-lg overflow-hidden bg-slate-100"><img id="urban-thumb-heat" src="/samples/urban_post.png" class="w-full h-full object-cover" style="filter:hue-rotate(320deg) saturate(2.5) contrast(1.4)"></div></div>
+            <div class="thumb-card" onclick="setViewModeOn('urban-img-t2', 'mask')"><div class="px-3 pt-2.5 pb-1"><span class="text-[11px] font-bold text-slate-700">Binary Change Mask</span></div><div class="h-20 m-2 mt-0 rounded-lg overflow-hidden bg-slate-100"><img id="urban-thumb-mask" src="/samples/urban_post.png" class="w-full h-full object-cover" style="filter:grayscale(1) contrast(3)"></div></div>
+            <div class="thumb-card" onclick="setViewModeOn('urban-img-t2', 'detected')"><div class="px-3 pt-2.5 pb-1"><span class="text-[11px] font-bold text-slate-700">Detected Buildings</span></div><div class="h-20 m-2 mt-0 rounded-lg overflow-hidden bg-slate-100 relative"><img id="urban-thumb-obj" src="/samples/urban_post.png" class="w-full h-full object-cover"><div class="absolute inset-1 border-2 border-brand-400 rounded pointer-events-none"></div></div></div>
+          </div>
+        </div>
+
+        <!-- Analysis Summary -->
+        <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm self-start">
+          <h2 class="text-lg font-extrabold text-slate-900 mb-5">Urban Development Summary</h2>
+          <div>
+            <div class="metric-row">
+              <div class="w-9 h-9 rounded-xl bg-violet-50 flex items-center justify-center shrink-0"><i data-lucide="sparkles" class="w-4 h-4 text-violet-600"></i></div>
+              <div><div class="text-[11px] text-slate-500 font-medium">Changed Area</div><div class="text-base font-extrabold text-slate-900" id="urban-m-area">--</div></div>
+            </div>
+            <div class="metric-row">
+              <div class="w-9 h-9 rounded-xl bg-brand-50 flex items-center justify-center shrink-0"><i data-lucide="building-2" class="w-4 h-4 text-brand-600"></i></div>
+              <div><div class="text-[11px] text-slate-500 font-medium">New Buildings</div><div class="text-base font-extrabold text-slate-900" id="urban-m-bldg">--</div></div>
+            </div>
+            <div class="metric-row">
+              <div class="w-9 h-9 rounded-xl bg-teal-50 flex items-center justify-center shrink-0"><i data-lucide="git-fork" class="w-4 h-4 text-teal-600"></i></div>
+              <div><div class="text-[11px] text-slate-500 font-medium">Road Additions</div><div class="text-base font-extrabold text-slate-900" id="urban-m-road">--</div></div>
+            </div>
+            <div class="metric-row">
+              <div class="w-9 h-9 rounded-xl bg-green-50 flex items-center justify-center shrink-0"><i data-lucide="leaf" class="w-4 h-4 text-green-600"></i></div>
+              <div><div class="text-[11px] text-slate-500 font-medium">Tree Canopy Loss</div><div class="text-base font-extrabold text-slate-900" id="urban-m-canopy">--</div></div>
+            </div>
+            <div class="metric-row">
+              <div class="w-9 h-9 rounded-xl bg-red-50 flex items-center justify-center shrink-0"><i data-lucide="thermometer" class="w-4 h-4 text-red-500"></i></div>
+              <div><div class="text-[11px] text-slate-500 font-medium">UHI Risk Score</div><div class="flex items-center gap-2"><span class="text-base font-extrabold text-slate-900" id="urban-m-uhi">--</span><span id="urban-m-badge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-500">Awaiting Run</span></div></div>
+            </div>
+          </div>
+          <details id="urban-formulas-wrap" class="hidden mt-3 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+            <summary class="font-bold text-slate-700 cursor-pointer select-none flex items-center justify-between">
+              <span>Calculation Formulas Used</span>
+              <span class="text-[10px] font-semibold text-brand-700">Show / Hide</span>
+            </summary>
+            <div id="urban-formulas" class="mt-2.5 space-y-2 text-[11px] text-slate-600"></div>
+          </details>
+          <div class="pt-4 space-y-2">
+            <button onclick="go('assistant')" class="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl transition flex items-center justify-center gap-2"><i data-lucide="bot" class="w-4 h-4"></i> Ask AI Assistant</button>
+            <button onclick="runScenarioAnalysis('urban')" class="w-full py-2.5 bg-brand-50 hover:bg-brand-100 text-brand-800 text-sm font-bold border border-brand-300 rounded-xl transition flex items-center justify-center gap-2"><i data-lucide="play" class="w-4 h-4 fill-brand-700 text-brand-700"></i> Run Urban Model</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== DISASTER RESPONSE PAGE ====== -->
+    <div id="page-disaster" class="page p-8 max-w-6xl mx-auto space-y-5">
+      <!-- Header -->
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 id="disaster-page-title" class="text-2xl font-extrabold text-slate-900">Earthquake Damage Assessment</h1>
+          <p id="disaster-page-subtitle" class="text-sm text-slate-500 mt-0.5">Detect collapsed structures, debris scatter, and USAR priority sectors.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="disaster-upload-btn" onclick="openUploadModalFor('Earthquake')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-dashed border-red-500 bg-red-50 hover:bg-red-100 text-red-800 text-xs font-bold transition shadow-sm">
+            <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i> Upload Earthquake Scene
+          </button>
+        </div>
+      </div>
+
+
+      <!-- Main: Slider + Summary -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7">
+        <!-- Slider Area -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="slider-container aspect-square bg-slate-900 border border-slate-200 shadow-lg" style="max-height:460px">
+            <img id="disaster-img-t2" src="/samples/earthquake_post.png?v=2" alt="T2">
+            <div class="absolute top-3 right-3 bg-slate-900/75 backdrop-blur text-white text-[11px] font-semibold px-3 py-1 rounded-lg z-10 pointer-events-none">T2 – Post Hazard</div>
+            <div class="slider-clip" style="width:50%">
+              <img id="disaster-img-t1" src="/samples/earthquake_pre.png?v=2" alt="T1">
+              <div class="absolute top-3 left-3 bg-slate-900/75 backdrop-blur text-white text-[11px] font-semibold px-3 py-1 rounded-lg z-10 pointer-events-none">T1 – Pre Hazard</div>
+            </div>
+            <div class="slider-line" style="left:50%">
+              <div class="slider-knob"><i data-lucide="chevrons-left-right" class="w-4 h-4 text-brand-700"></i></div>
+            </div>
+          </div>
+          <!-- Thumbnails -->
+          <div class="grid grid-cols-3 gap-3">
+            <div class="thumb-card" onclick="setViewModeOn('disaster-img-t2', 'heatmap')"><div class="px-3 pt-2.5 pb-1"><span class="text-[11px] font-bold text-slate-700">Damage Heatmap</span></div><div class="h-20 m-2 mt-0 rounded-lg overflow-hidden bg-slate-100"><img id="disaster-thumb-heat" src="/samples/earthquake_post.png?v=2" class="w-full h-full object-cover" style="filter:hue-rotate(320deg) saturate(2.5) contrast(1.4)"></div></div>
+            <div class="thumb-card" onclick="setViewModeOn('disaster-img-t2', 'mask')"><div class="px-3 pt-2.5 pb-1"><span class="text-[11px] font-bold text-slate-700">Debris / Flood Mask</span></div><div class="h-20 m-2 mt-0 rounded-lg overflow-hidden bg-slate-100"><img id="disaster-thumb-mask" src="/samples/earthquake_post.png?v=2" class="w-full h-full object-cover" style="filter:grayscale(1) contrast(3)"></div></div>
+            <div class="thumb-card" onclick="setViewModeOn('disaster-img-t2', 'detected')"><div class="px-3 pt-2.5 pb-1"><span class="text-[11px] font-bold text-slate-700">Triage Boundaries</span></div><div class="h-20 m-2 mt-0 rounded-lg overflow-hidden bg-slate-100 relative"><img id="disaster-thumb-obj" src="/samples/earthquake_post.png?v=2" class="w-full h-full object-cover"><div class="absolute inset-1 border-2 border-red-500 rounded pointer-events-none"></div></div></div>
+          </div>
+        </div>
+
+        <!-- Analysis Summary -->
+        <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm self-start">
+          <h2 id="disaster-summary-title" class="text-lg font-extrabold text-slate-900 mb-5">Earthquake Damage Summary</h2>
+          <div>
+            <div class="metric-row">
+              <div class="w-9 h-9 rounded-xl bg-violet-50 flex items-center justify-center shrink-0"><i data-lucide="sparkles" class="w-4 h-4 text-violet-600"></i></div>
+              <div><div class="text-[11px] text-slate-500 font-medium">Impact Footprint</div><div class="text-base font-extrabold text-slate-900" id="disaster-m-area">--</div></div>
+            </div>
+            <div class="metric-row">
+              <div class="w-9 h-9 rounded-xl bg-red-50 flex items-center justify-center shrink-0"><i data-lucide="alert-triangle" class="w-4 h-4 text-red-600"></i></div>
+              <div><div class="text-[11px] text-slate-500 font-medium">Impacted Assets</div><div class="text-base font-extrabold text-slate-900" id="disaster-m-bldg">--</div></div>
+            </div>
+            <div class="metric-row">
+              <div class="w-9 h-9 rounded-xl bg-amber-50 flex items-center justify-center shrink-0"><i data-lucide="shield-alert" class="w-4 h-4 text-amber-600"></i></div>
+              <div><div class="text-[11px] text-slate-500 font-medium">Corridors Blocked</div><div class="text-base font-extrabold text-slate-900" id="disaster-m-road">--</div></div>
+            </div>
+            <div class="metric-row">
+              <div class="w-9 h-9 rounded-xl bg-green-50 flex items-center justify-center shrink-0"><i data-lucide="leaf" class="w-4 h-4 text-green-600"></i></div>
+              <div><div class="text-[11px] text-slate-500 font-medium">Canopy Loss</div><div class="text-base font-extrabold text-slate-900" id="disaster-m-canopy">--</div></div>
+            </div>
+            <div class="metric-row">
+              <div class="w-9 h-9 rounded-xl bg-rose-50 flex items-center justify-center shrink-0"><i data-lucide="activity" class="w-4 h-4 text-rose-600"></i></div>
+              <div><div class="text-[11px] text-slate-500 font-medium">Emergency USAR Priority</div><div class="flex items-center gap-2"><span class="text-base font-extrabold text-slate-900" id="disaster-m-uhi">--</span><span id="disaster-m-badge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-500">Awaiting Run</span></div></div>
+            </div>
+          </div>
+          <details id="disaster-formulas-wrap" class="hidden mt-3 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+            <summary class="font-bold text-slate-700 cursor-pointer select-none flex items-center justify-between">
+              <span>Calculation Formulas Used</span>
+              <span class="text-[10px] font-semibold text-brand-700">Show / Hide</span>
+            </summary>
+            <div id="disaster-formulas" class="mt-2.5 space-y-2 text-[11px] text-slate-600"></div>
+          </details>
+          <div class="pt-4 space-y-2">
+            <button onclick="go('assistant')" class="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl transition flex items-center justify-center gap-2"><i data-lucide="bot" class="w-4 h-4"></i> Ask AI Assistant</button>
+            <button id="disaster-run-btn" onclick="runCurrentDisasterAnalysis()" class="w-full py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-800 text-sm font-bold border border-rose-300 rounded-xl transition flex items-center justify-center gap-2"><i data-lucide="play" class="w-4 h-4 fill-rose-700 text-rose-700"></i> Execute Earthquake Triage</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== AGRICULTURE PAGE ====== -->
+    <div id="page-agriculture" class="page p-8 max-w-6xl mx-auto space-y-5">
+      <!-- Header -->
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">Precision Agriculture</h1>
+          <p class="text-sm text-slate-500 mt-0.5">Monitor crop health, harvest status and farmland dynamics with AI.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button onclick="openUploadModalFor('Agriculture')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-dashed border-emerald-500 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition shadow-sm">
+            <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i> Upload Farmland Scene
+          </button>
+        </div>
+      </div>
+
+
+      <!-- Main: Slider + Summary -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7">
+        <!-- Slider Area -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="slider-container aspect-square bg-slate-900 border border-slate-200 shadow-lg" style="max-height:460px">
+            <img id="agri-img-t2" src="/samples/agriculture_post.png?v=2" alt="T2">
+            <div class="absolute top-3 right-3 bg-slate-900/75 backdrop-blur text-white text-[11px] font-semibold px-3 py-1 rounded-lg z-10 pointer-events-none">T2 – Post Season</div>
+            <div class="slider-clip" style="width:50%">
+              <img id="agri-img-t1" src="/samples/agriculture_pre.png?v=2" alt="T1">
+              <div class="absolute top-3 left-3 bg-slate-900/75 backdrop-blur text-white text-[11px] font-semibold px-3 py-1 rounded-lg z-10 pointer-events-none">T1 – Pre Season</div>
+            </div>
+            <div class="slider-line" style="left:50%">
+              <div class="slider-knob"><i data-lucide="chevrons-left-right" class="w-4 h-4 text-brand-700"></i></div>
+            </div>
+          </div>
+          <!-- Thumbnails -->
+          <div class="grid grid-cols-3 gap-3">
+            <div class="thumb-card" onclick="setViewModeOn('agri-img-t2', 'heatmap')"><div class="px-3 pt-2.5 pb-1"><span class="text-[11px] font-bold text-slate-700">Canopy GLI Heatmap</span></div><div class="h-20 m-2 mt-0 rounded-lg overflow-hidden bg-slate-100"><img id="agri-thumb-heat" src="/samples/agriculture_post.png?v=2" class="w-full h-full object-cover" style="filter:hue-rotate(320deg) saturate(2.5) contrast(1.4)"></div></div>
+            <div class="thumb-card" onclick="setViewModeOn('agri-img-t2', 'mask')"><div class="px-3 pt-2.5 pb-1"><span class="text-[11px] font-bold text-slate-700">Harvest Mask</span></div><div class="h-20 m-2 mt-0 rounded-lg overflow-hidden bg-slate-100"><img id="agri-thumb-mask" src="/samples/agriculture_post.png?v=2" class="w-full h-full object-cover" style="filter:grayscale(1) contrast(3)"></div></div>
+            <div class="thumb-card" onclick="setViewModeOn('agri-img-t2', 'detected')"><div class="px-3 pt-2.5 pb-1"><span class="text-[11px] font-bold text-slate-700">Monitored Parcels</span></div><div class="h-20 m-2 mt-0 rounded-lg overflow-hidden bg-slate-100 relative"><img id="agri-thumb-obj" src="/samples/agriculture_post.png?v=2" class="w-full h-full object-cover"><div class="absolute inset-1 border-2 border-emerald-500 rounded pointer-events-none"></div></div></div>
+          </div>
+        </div>
+
+        <!-- Analysis Summary -->
+        <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm self-start">
+          <h2 class="text-lg font-extrabold text-slate-900 mb-5">Farmland Dynamic Summary</h2>
+          <div>
+            <div class="metric-row">
+              <div class="w-9 h-9 rounded-xl bg-violet-50 flex items-center justify-center shrink-0"><i data-lucide="sparkles" class="w-4 h-4 text-violet-600"></i></div>
+              <div><div class="text-[11px] text-slate-500 font-medium">Monitored Farmland</div><div class="text-base font-extrabold text-slate-900" id="agri-m-area">--</div></div>
+            </div>
+            <div class="metric-row">
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0"><i data-lucide="sprout" class="w-4 h-4 text-emerald-600"></i></div>
+              <div><div class="text-[11px] text-slate-500 font-medium">Active Farm Parcels</div><div class="text-base font-extrabold text-slate-900" id="agri-m-bldg">--</div></div>
+            </div>
+            <div class="metric-row">
+              <div class="w-9 h-9 rounded-xl bg-amber-50 flex items-center justify-center shrink-0"><i data-lucide="sun" class="w-4 h-4 text-amber-600"></i></div>
+              <div><div class="text-[11px] text-slate-500 font-medium">Harvested Plots</div><div class="text-base font-extrabold text-slate-900" id="agri-m-road">--</div></div>
+            </div>
+            <div class="metric-row">
+              <div class="w-9 h-9 rounded-xl bg-teal-50 flex items-center justify-center shrink-0"><i data-lucide="droplets" class="w-4 h-4 text-teal-600"></i></div>
+              <div><div class="text-[11px] text-slate-500 font-medium">Fallow / Moisture Stressed</div><div class="text-base font-extrabold text-slate-900" id="agri-m-canopy">--</div></div>
+            </div>
+            <div class="metric-row">
+              <div class="w-9 h-9 rounded-xl bg-green-50 flex items-center justify-center shrink-0"><i data-lucide="leaf" class="w-4 h-4 text-green-600"></i></div>
+              <div><div class="text-[11px] text-slate-500 font-medium">Drought Risk Tier</div><div class="flex items-center gap-2"><span class="text-base font-extrabold text-slate-900" id="agri-m-uhi">--</span><span id="agri-m-badge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-500">Awaiting Run</span></div></div>
+            </div>
+          </div>
+          <details id="agri-formulas-wrap" class="hidden mt-3 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+            <summary class="font-bold text-slate-700 cursor-pointer select-none flex items-center justify-between">
+              <span>Calculation Formulas Used</span>
+              <span class="text-[10px] font-semibold text-brand-700">Show / Hide</span>
+            </summary>
+            <div id="agri-formulas" class="mt-2.5 space-y-2 text-[11px] text-slate-600"></div>
+          </details>
+          <div class="pt-4 space-y-2">
+            <button onclick="go('assistant')" class="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl transition flex items-center justify-center gap-2"><i data-lucide="bot" class="w-4 h-4"></i> Ask AI Assistant</button>
+            <button onclick="runScenarioAnalysis('agriculture')" class="w-full py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-sm font-bold border border-emerald-300 rounded-xl transition flex items-center justify-center gap-2"><i data-lucide="play" class="w-4 h-4 fill-emerald-700 text-emerald-700"></i> Run Agriculture Engine</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== REPORTS PAGE ====== -->
+    <div id="page-reports" class="page p-8 max-w-6xl mx-auto space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">Situation Reports</h1>
+          <p class="text-sm text-slate-500 mt-0.5" id="reports-subtitle">0 verified tactical reports logged. Reports appear here automatically when predictions are executed.</p>
+        </div>
+        <button onclick="downloadAllReports()" id="btn-export-all-reports" class="flex items-center gap-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 px-4 py-2.5 rounded-xl shadow-sm transition">
+          <i data-lucide="download" class="w-4 h-4"></i> Export All (JSON)
+        </button>
+      </div>
+
+      <div id="reports-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div id="reports-empty-state" class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto"><i data-lucide="file-text" class="w-6 h-6"></i></div>
+          <h3 class="text-base font-bold text-slate-800">No Reports Generated Yet</h3>
+          <p class="text-xs text-slate-500 max-w-md mx-auto">Execute an analysis in Change Detection, Urban Development, Disaster Response, or Agriculture. The detected metrics and tactical recommendations will automatically log a verified report here.</p>
+          <div class="pt-2 flex items-center justify-center gap-3">
+            <button onclick="go('urban')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition shadow-sm"><i data-lucide="building-2" class="w-3.5 h-3.5"></i> Urban Analysis</button>
+            <button onclick="go('disaster')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"><i data-lucide="shield-alert" class="w-3.5 h-3.5"></i> Disaster Response</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== DATASETS PAGE ====== -->
+    <div id="page-datasets" class="page p-8 max-w-6xl mx-auto space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">Geospatial Datasets</h1>
+          <p class="text-sm text-slate-500 mt-0.5">Comprehensive catalog of multi-temporal satellite datasets powering training, fine-tuning, and evaluation across all modules.</p>
+        </div>
+        <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-slate-100 rounded-full px-3 py-1">
+          <i data-lucide="database" class="w-3.5 h-3.5 text-slate-500"></i> 8 Active &amp; Benchmark Repositories
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- 1. LEVIR-CD -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800 bg-slate-100 px-3 py-1 rounded-lg">LEVIR-CD Benchmark</span>
+            <span class="text-xs font-bold text-brand-700 bg-brand-50 border border-brand-200 px-2.5 py-0.5 rounded-full">Core Foundation</span>
+          </div>
+          <h3 class="font-extrabold text-slate-900 text-lg">High-Resolution Building Change Detection</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">637 pairs of 1024x1024 optical satellite imagery captured over 5 to 14 years across multiple US cities. Ground sampling distance calibrated at 0.5m/px. Primary training backbone for HR-SemiCDNet in Module 1.</p>
+          <div class="grid grid-cols-3 gap-2 pt-2 text-[11px] font-semibold text-slate-600">
+            <div class="bg-slate-50 p-2 rounded-xl text-center"><div class="text-slate-400 text-[10px]">Pairs</div>637</div>
+            <div class="bg-slate-50 p-2 rounded-xl text-center"><div class="text-slate-400 text-[10px]">Resolution</div>0.5 m/px</div>
+            <div class="bg-slate-50 p-2 rounded-xl text-center"><div class="text-slate-400 text-[10px]">Test F1</div>84.55%</div>
+          </div>
+        </div>
+
+        <!-- 2. xBD / xView2 -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800 bg-slate-100 px-3 py-1 rounded-lg">xBD / xView2 Challenge</span>
+            <span class="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full">Disaster Baseline</span>
+          </div>
+          <h3 class="font-extrabold text-slate-900 text-lg">Multi-Hazard Building Damage Assessment</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">Over 850,000 building annotations across 19 global natural disasters in 15 countries. High-resolution optical imagery (0.5m/px WorldView-2/3) calibrated for structural damage classification tiers in Module 2.</p>
+          <div class="grid grid-cols-3 gap-2 pt-2 text-[11px] font-semibold text-slate-600">
+            <div class="bg-slate-50 p-2 rounded-xl text-center"><div class="text-slate-400 text-[10px]">Events</div>19 Disasters</div>
+            <div class="bg-slate-50 p-2 rounded-xl text-center"><div class="text-slate-400 text-[10px]">Buildings</div>850k+</div>
+            <div class="bg-slate-50 p-2 rounded-xl text-center"><div class="text-slate-400 text-[10px]">Damage Tiers</div>4 Levels</div>
+          </div>
+        </div>
+
+        <!-- 3. Sen12-Floods & Sentinel-2 MSI -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800 bg-slate-100 px-3 py-1 rounded-lg">Sen12-Floods &amp; Sentinel-2</span>
+            <span class="text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">Hydrology Suite</span>
+          </div>
+          <h3 class="font-extrabold text-slate-900 text-lg">Multi-Spectral Inundation &amp; Flood Surge</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">Multi-temporal optical imagery from ESA Copernicus Sentinel-2 Multi-Spectral Instrument (MSI). Calibrated for water reflectance shift, surface water expansion, submerged roadways, and marooned asset delineation.</p>
+          <div class="grid grid-cols-3 gap-2 pt-2 text-[11px] font-semibold text-slate-600">
+            <div class="bg-slate-50 p-2 rounded-xl text-center"><div class="text-slate-400 text-[10px]">Spectral Bands</div>RGB + NIR</div>
+            <div class="bg-slate-50 p-2 rounded-xl text-center"><div class="text-slate-400 text-[10px]">Water Delineation</div>Physical Ratio</div>
+            <div class="bg-slate-50 p-2 rounded-xl text-center"><div class="text-slate-400 text-[10px]">Application</div>Inundation</div>
+          </div>
+        </div>
+
+        <!-- 4. S2Looking -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800 bg-slate-100 px-3 py-1 rounded-lg">S2Looking Registry</span>
+            <span class="text-xs font-bold text-brand-700 bg-brand-50 border border-brand-200 px-2.5 py-0.5 rounded-full">Side-Looking CD</span>
+          </div>
+          <h3 class="font-extrabold text-slate-900 text-lg">Side-Looking Sensor Rural &amp; Urban CD</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">5,000 bitemporal patch pairs derived from GaoFen (GF-1/GF-2) and SuperView-1 satellites with off-nadir angles ranging from 5° to 35° across rural, suburban, and terrain-varied regions worldwide.</p>
+          <div class="grid grid-cols-3 gap-2 pt-2 text-[11px] font-semibold text-slate-600">
+            <div class="bg-slate-50 p-2 rounded-xl text-center"><div class="text-slate-400 text-[10px]">Pairs</div>5,000</div>
+            <div class="bg-slate-50 p-2 rounded-xl text-center"><div class="text-slate-400 text-[10px]">Resolution</div>0.5 - 0.8 m/px</div>
+            <div class="bg-slate-50 p-2 rounded-xl text-center"><div class="text-slate-400 text-[10px]">Off-Nadir</div>5° - 35°</div>
+          </div>
+        </div>
+
+        <!-- 5. WHU Building Dataset -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800 bg-slate-100 px-3 py-1 rounded-lg">WHU Building Dataset</span>
+            <span class="text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">Seismic Reference</span>
+          </div>
+          <h3 class="font-extrabold text-slate-900 text-lg">Wuhan University Aerial &amp; Satellite Set</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">Over 220,000 buildings extracted from aerial imagery covering 450 km² in Christchurch, New Zealand before and after the 2011 earthquake. High-precision ground truth for seismic structural collapse and recovery.</p>
+          <div class="grid grid-cols-3 gap-2 pt-2 text-[11px] font-semibold text-slate-600">
+            <div class="bg-slate-50 p-2 rounded-xl text-center"><div class="text-slate-400 text-[10px]">Coverage</div>450 km²</div>
+            <div class="bg-slate-50 p-2 rounded-xl text-center"><div class="text-slate-400 text-[10px]">Buildings</div>220k+</div>
+            <div class="bg-slate-50 p-2 rounded-xl text-center"><div class="text-slate-400 text-[10px]">Event</div>2011 Seismic</div>
+          </div>
+        </div>
+
+        <!-- 6. FireBCC & Wildfire Burn Severity -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800 bg-slate-100 px-3 py-1 rounded-lg">FireBCC &amp; Thermal Landsat/Sentinel</span>
+            <span class="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">Wildfire Suite</span>
+          </div>
+          <h3 class="font-extrabold text-slate-900 text-lg">Wildland-Urban Interface Burn Severity</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">Multi-temporal thermal and optical imagery capturing active wildland-urban interface (WUI) fire perimeters, canopy chlorophyll collapse via delta GLI, charcoal albedo darkening, and hydrophobic mudslide risk zones.</p>
+          <div class="grid grid-cols-3 gap-2 pt-2 text-[11px] font-semibold text-slate-600">
+            <div class="bg-slate-50 p-2 rounded-xl text-center"><div class="text-slate-400 text-[10px]">Sensors</div>OLI / MSI</div>
+            <div class="bg-slate-50 p-2 rounded-xl text-center"><div class="text-slate-400 text-[10px]">Index</div>GLI &amp; Albedo</div>
+            <div class="bg-slate-50 p-2 rounded-xl text-center"><div class="text-slate-400 text-[10px]">Application</div>WUI Triage</div>
+          </div>
+        </div>
+
+        <!-- 7. Agriculture-Vision & Farmland Phenology -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800 bg-slate-100 px-3 py-1 rounded-lg">Agriculture-Vision Registry</span>
+            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">Precision Agri</span>
+          </div>
+          <h3 class="font-extrabold text-slate-900 text-lg">Farmland Phenology &amp; Crop Health Dynamics</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">High-resolution agricultural optical imagery monitoring parcel-level canopy transitions, mature crop clearing, stubble management compliance, and fallow acreage requiring supplemental irrigation in Module 3.</p>
+          <div class="grid grid-cols-3 gap-2 pt-2 text-[11px] font-semibold text-slate-600">
+            <div class="bg-slate-50 p-2 rounded-xl text-center"><div class="text-slate-400 text-[10px]">Parcels</div>66 Monitored</div>
+            <div class="bg-slate-50 p-2 rounded-xl text-center"><div class="text-slate-400 text-[10px]">Phenology</div>GLI Canopy</div>
+            <div class="bg-slate-50 p-2 rounded-xl text-center"><div class="text-slate-400 text-[10px]">Application</div>Drought &amp; Yield</div>
+          </div>
+        </div>
+
+        <!-- 8. Multi-Hazard Optical 0.5m Evaluation Registry -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800 bg-slate-100 px-3 py-1 rounded-lg">Multi-Hazard Optical 0.5m</span>
+            <span class="text-xs font-bold text-brand-700 bg-brand-50 border border-brand-200 px-2.5 py-0.5 rounded-full">Active Evaluation</span>
+          </div>
+          <h3 class="font-extrabold text-slate-900 text-lg">Calibrated Multi-Track Ground-Truth Set</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">Standardized bitemporal optical evaluation registry calibrated at 0.5m/px GSD across all 6 operational tracks: municipal expansion, seismic collapse, inundation, cyclone wind shear, wildfire scar, and farmland phenology.</p>
+          <div class="grid grid-cols-3 gap-2 pt-2 text-[11px] font-semibold text-slate-600">
+            <div class="bg-slate-50 p-2 rounded-xl text-center"><div class="text-slate-400 text-[10px]">Tracks</div>6 Domains</div>
+            <div class="bg-slate-50 p-2 rounded-xl text-center"><div class="text-slate-400 text-[10px]">GSD</div>0.5 m/px</div>
+            <div class="bg-slate-50 p-2 rounded-xl text-center"><div class="text-slate-400 text-[10px]">Calibration</div>Deterministic</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== AI ASSISTANT PAGE ====== -->
+    <div id="page-assistant" class="page p-8 max-w-5xl mx-auto flex flex-col" style="height:calc(100vh - 0px)">
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-5 shrink-0">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">AI Analysis Assistant</h1>
+          <p class="text-sm text-slate-500 mt-0.5">Ask questions about the analysed scene and get actionable insights.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openApiKeyModal()" id="btn-api-key" title="Configure Free LLM API Key (Groq, Gemini, or OpenRouter)" class="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:border-brand-500 shadow-sm transition">
+            <i data-lucide="key" class="w-3.5 h-3.5 text-brand-600"></i>
+            <span id="api-key-status">Free LLM Key</span>
+          </button>
+          <button onclick="downloadReport()" class="p-2 rounded-xl border border-slate-200 bg-white text-slate-500 hover:text-slate-800 shadow-sm"><i data-lucide="download" class="w-4 h-4"></i></button>
+          <button onclick="copyBrief()" class="p-2 rounded-xl border border-slate-200 bg-white text-slate-500 hover:text-slate-800 shadow-sm"><i data-lucide="share-2" class="w-4 h-4"></i></button>
+
+        </div>
+      </div>
+
+      <!-- Chat Messages -->
+      <div id="chat-box" class="flex-1 overflow-y-auto space-y-5 pr-1 mb-4 flex flex-col">
+        <!-- Default Empty State (No previous assessment) -->
+        <div id="assistant-empty-state" class="m-auto flex flex-col items-center justify-center text-center p-8 max-w-md space-y-4">
+          <div class="w-14 h-14 rounded-2xl bg-brand-50 border border-brand-100 text-brand-600 flex items-center justify-center mx-auto shadow-sm">
+            <i data-lucide="bot" class="w-7 h-7 text-brand-600"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-800">No Assessment Run Yet</h3>
+            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+              Run an analysis across Change Detection, Urban Development, Disaster Response, or Agriculture to stream verified ground telemetry, or ask a question below.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+            <button onclick="go('detection')" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition shadow-sm">Launch Change Detection</button>
+            <button onclick="askAI('What analysis capabilities are available?')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Explore Capabilities</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick prompts -->
+      <div class="flex items-center gap-2 overflow-x-auto text-[11px] font-medium mb-3 shrink-0">
+        <span class="text-slate-400 shrink-0">Try:</span>
+        <button onclick="askAI('Show only new buildings')" class="shrink-0 px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-slate-600 hover:border-brand-400 transition">Show only new buildings</button>
+        <button onclick="askAI('Are roads passable in this scene?')" class="shrink-0 px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-slate-600 hover:border-brand-400 transition">Are roads passable?</button>
+        <button onclick="askAI('What are the first-responder priorities?')" class="shrink-0 px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-slate-600 hover:border-brand-400 transition">First-responder priorities?</button>
+        <button onclick="askAI('Estimate affected population')" class="shrink-0 px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-slate-600 hover:border-brand-400 transition">Estimate affected population</button>
+      </div>
+
+      <!-- Input -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-2 flex items-center gap-2 shadow-sm shrink-0">
+        <button onclick="openUploadModal()" title="Upload satellite image pair" class="p-2 text-slate-400 hover:text-brand-600 transition"><i data-lucide="paperclip" class="w-5 h-5"></i></button>
+        <input id="chat-input" type="text" class="flex-1 text-sm bg-transparent outline-none text-slate-800 placeholder:text-slate-400" placeholder='Ask a follow-up question (e.g., "Show only new buildings", "Estimate affected population")' onkeydown="if(event.key==='Enter')askAI()">
+        <button onclick="askAI()" class="w-10 h-10 rounded-xl bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-center transition shadow-md"><i data-lucide="send" class="w-4 h-4"></i></button>
+      </div>
+    </div>
+
+  </main>
+</div>
+</div>
+
+<!-- ====== UPLOAD MODAL ====== -->
+<div id="modal-upload" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative">
+    <button onclick="closeUploadModal()" class="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+    
+    <div class="flex items-center gap-3 mb-2">
+      <div class="w-10 h-10 rounded-2xl bg-brand-50 flex items-center justify-center text-brand-600"><i data-lucide="upload-cloud" class="w-5 h-5"></i></div>
+      <div>
+        <h3 id="upload-modal-title" class="text-xl font-extrabold text-slate-900">Custom Satellite Ingestion</h3>
+        <p id="upload-modal-subtitle" class="text-xs text-slate-500">Upload Pre-event and Post-event optical scenes (512x512 recommended).</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4 my-5">
+      <!-- T1 Upload -->
+      <div class="border-2 border-dashed border-slate-200 rounded-2xl p-4 text-center hover:border-brand-500 transition cursor-pointer relative bg-slate-50/50" onclick="document.getElementById('input-t1').click()">
+        <input type="file" id="input-t1" accept="image/*" class="hidden" onchange="handleFileSelect(event, 't1')">
+        <div id="preview-t1" class="h-32 rounded-xl bg-slate-100 flex flex-col items-center justify-center overflow-hidden">
+          <i data-lucide="image" class="w-8 h-8 text-slate-400 mb-2"></i>
+          <span class="text-xs font-bold text-slate-700">T1 Pre-Event</span>
+          <span class="text-[10px] text-slate-400">Click to choose image</span>
+        </div>
+      </div>
+
+      <!-- T2 Upload -->
+      <div class="border-2 border-dashed border-slate-200 rounded-2xl p-4 text-center hover:border-brand-500 transition cursor-pointer relative bg-slate-50/50" onclick="document.getElementById('input-t2').click()">
+        <input type="file" id="input-t2" accept="image/*" class="hidden" onchange="handleFileSelect(event, 't2')">
+        <div id="preview-t2" class="h-32 rounded-xl bg-slate-100 flex flex-col items-center justify-center overflow-hidden">
+          <i data-lucide="image" class="w-8 h-8 text-slate-400 mb-2"></i>
+          <span class="text-xs font-bold text-slate-700">T2 Post-Event</span>
+          <span class="text-[10px] text-slate-400">Click to choose image</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Track Identification Banner -->
+    <div id="identified-track-box" class="hidden mb-4 p-3.5 bg-gradient-to-r from-emerald-50 via-teal-50 to-blue-50 border border-emerald-200/90 rounded-2xl transition-all shadow-xs">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-extrabold text-emerald-800 uppercase tracking-wider">AI Identified Track</span>
+              <span id="identified-track-badge" class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-200/80 text-emerald-900 font-extrabold">99% Match</span>
+            </div>
+            <div id="identified-track-title" class="text-sm font-extrabold text-slate-900 mt-0.5">Precision Agriculture & Farmland Dynamics</div>
+            <div id="identified-track-reason" class="text-[11px] text-slate-600 mt-0.5 leading-snug">Delineated agricultural crop parcel boundaries & phenological canopy vigor shifts.</div>
+          </div>
+        </div>
+        <span id="identified-track-pill" class="text-[10px] font-bold text-emerald-700 bg-white border border-emerald-300 px-2.5 py-1 rounded-lg shrink-0 shadow-xs">Auto-Selected</span>
+      </div>
+    </div>
+
+    <!-- Domain Choice (Unlocked & Interactive) -->
+    <div class="mb-5 space-y-1.5">
+      <div class="flex items-center justify-between">
+        <label class="text-xs font-bold text-slate-700 uppercase tracking-wider">Analysis Domain</label>
+        <span id="domain-lock-badge" class="hidden text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200"></span>
+      </div>
+      <select id="select-domain" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-800 outline-none focus:border-brand-500 transition">
+        <option value="Auto-Detect">Auto-Detect (Identifies Track Automatically)</option>
+        <option value="Urban Development">Track 1: Urban Infill & Infrastructure Expansion (LEVIR-CD)</option>
+        <option value="Earthquake">Track 2: Earthquake Structural Damage (xBD Palu)</option>
+        <option value="Flood">Track 3: Hydrological Flood Inundation & Marooned Triage (xBD Flood)</option>
+        <option value="Cyclone">Track 4: Cyclone Wind Shear & Coastal Surge Impact (xBD Cyclone)</option>
+        <option value="Wildfire">Track 5: Wildfire Burn Scar & Canopy Defoliation (xBD Wildfire)</option>
+        <option value="Agriculture">Track 6: Precision Agriculture & Farmland Dynamics (CLCD)</option>
+        <option value="Seasonal Invariance">Benchmark: Seasonal Foliage Invariance (DSIFN-CD)</option>
+      </select>
+    </div>
+
+    <!-- Submit Button -->
+    <div class="flex items-center gap-3">
+      <button onclick="closeUploadModal()" class="w-1/3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">Cancel</button>
+      <button onclick="submitCustomUpload()" id="btn-submit-upload" class="w-2/3 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-md transition">
+        <i data-lucide="play" class="w-4 h-4 fill-white"></i> Execute Assessment
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== API KEY MODAL ====== -->
+<div id="modal-apikey" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 relative">
+    <button onclick="closeApiKeyModal()" class="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+
+    <div class="flex items-center gap-3 mb-2">
+      <div class="w-10 h-10 rounded-2xl bg-brand-50 flex items-center justify-center text-brand-600"><i data-lucide="key" class="w-5 h-5"></i></div>
+      <div>
+        <h3 class="text-lg font-extrabold text-slate-900">Connect Free LLM API</h3>
+        <p class="text-xs text-slate-500">Auto-detects Groq, Google Gemini, or OpenRouter (No Credit Card)</p>
+      </div>
+    </div>
+
+    <div class="my-4 space-y-2 text-[11px] bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-slate-600">
+      <div class="font-bold text-slate-800 mb-1">Supported Free Providers (paste any key below):</div>
+      <div class="flex items-center justify-between"><span><b>Groq</b> (<code class="font-mono text-[10px]">gsk_...</code>) &mdash; Llama 3.3 70B &amp; Llama 4 Vision (Fastest)</span><a href="https://console.groq.com/keys" target="_blank" class="text-brand-600 font-bold hover:underline">Get Free Key</a></div>
+      <div class="flex items-center justify-between"><span><b>Google Gemini</b> (<code class="font-mono text-[10px]">AIza... / AQ....</code>) &mdash; Gemini 3.8 Flash Multimodal</span><a href="https://aistudio.google.com/apikey" target="_blank" class="text-brand-600 font-bold hover:underline">Get Free Key</a></div>
+      <div class="flex items-center justify-between"><span><b>OpenRouter</b> (<code class="font-mono text-[10px]">sk-or-...</code>) &mdash; Free Community Models</span><a href="https://openrouter.ai/keys" target="_blank" class="text-brand-600 font-bold hover:underline">Get Free Key</a></div>
+    </div>
+
+    <div class="mb-3">
+      <input type="password" id="input-api-key" placeholder="Paste gsk_..., AIza... / AQ...., or sk-or-... (leave empty for Offline Engine)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono text-slate-800 outline-none focus:border-brand-500 transition">
+    </div>
+
+    <div id="api-test-status" class="hidden mb-4 px-3 py-2 rounded-xl text-xs font-medium"></div>
+
+    <div class="flex items-center gap-2.5">
+      <button onclick="clearApiKey()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">Clear</button>
+      <button onclick="testApiKeyConnection()" id="btn-test-llm" class="px-4 py-2.5 rounded-xl border border-brand-200 bg-brand-50 text-xs font-bold text-brand-700 hover:bg-brand-100 transition">Test Connection</button>
+      <button onclick="saveApiKey()" class="flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition shadow-sm">Save Key</button>
+    </div>
+  </div>
+</div>
+
+<script src="/app.js?v=3.9.0"></script>
+</body>
+</html>
