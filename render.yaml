@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: geowatch-satellite-platform
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: RENDER
+        value: "true"
+      - key: MAX_CACHED_MODELS
+        value: "1"
+      - key: MALLOC_ARENA_MAX
+        value: "2"
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: HF_MODEL_REPO
+        value: "dubevarun/hr-semicdnet-weights"
+      - key: GEMINI_API_KEY
+        sync: false
