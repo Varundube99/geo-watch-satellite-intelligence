@@ -1,0 +1,13 @@
+.env
+*.pth
+__pycache__/
+*.pyc
+scratch/
+*.ipynb
+*.pptx
+.git/
+samples/verification/
+module1/output/
+module1/data_samples/
+module2/*/output/
+module3/*/output/

@@ -1,0 +1,16 @@
+.env
+*.pth
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+scratch/
+*.log
+.DS_Store
+Thumbs.db
+samples/verification/
+module1/output/
+module1/data_samples/
+module2/*/output/
+module3/*/output/
+*.pptx
