@@ -90,7 +90,7 @@ class LLMDecisionEngine:
         headers = {
             "Authorization": f"Bearer {key}",
             "Content-Type": "application/json",
-            "User-Agent": "SatelliteIntelligencePlatform/2.4"
+            "User-Agent": "GeoSatelliteIntelligence/2.4"
         }
         if extra_headers:
             headers.update(extra_headers)
@@ -182,7 +182,7 @@ class LLMDecisionEngine:
             img_t2=img_t2,
             extra_headers={
                 "HTTP-Referer": "http://127.0.0.1:8000",
-                "X-Title": "Satellite Intelligence Platform"
+                "X-Title": "GeoSatellite Intelligence"
             },
             provider_label="OpenRouter"
         )

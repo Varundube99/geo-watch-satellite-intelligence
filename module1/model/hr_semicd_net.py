@@ -282,7 +282,7 @@ def _ensure_checkpoint_file(checkpoint_path):
     filename = os.path.basename(checkpoint_path)
     target_path = checkpoint_path
     if os.environ.get("RENDER"):
-        tmp_dir = "/tmp/geowatch_weights"
+        tmp_dir = "/tmp/geosatellite_weights"
         os.makedirs(tmp_dir, exist_ok=True)
         target_path = os.path.join(tmp_dir, filename)
         if os.path.exists(target_path):
@@ -391,7 +391,7 @@ def _predict_remote_mask(t1_512, t2_512, domain_key, threshold, remote_url):
     req = urllib.request.Request(
         endpoint,
         data=payload,
-        headers={"Content-Type": "application/json", "User-Agent": "GEOWatch-Gateway/2.4"},
+        headers={"Content-Type": "application/json", "User-Agent": "GeoSatellite-Gateway/2.4"},
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=65) as resp:

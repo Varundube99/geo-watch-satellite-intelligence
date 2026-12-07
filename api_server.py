@@ -32,7 +32,7 @@ from llm_decision_engine import LLMDecisionEngine
 from module1.model.hr_semicd_net import predict_deep_change_mask, get_hr_semicd_model, get_checkpoint_name, resolve_domain_key, DOMAIN_THRESHOLDS
 from track_identifier import TrackIdentifier
 
-app = FastAPI(title="GEO-WATCH API", version="2.4.0")
+app = FastAPI(title="GeoSatellite Intelligence API", version="2.4.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -280,7 +280,7 @@ def health():
     remote_url = os.environ.get("REMOTE_INFERENCE_URL", "").strip()
     return {
         "status": "online",
-        "system": "GEO-WATCH v2.4",
+        "system": "GeoSatellite Intelligence v2.4",
         "model": "HR-SemiCDNet (6 Fine-Tuned Domain Checkpoints)",
         "inference_mode": "remote" if remote_url else "local",
         "precision": "0.5m/px GSD Grounding"
