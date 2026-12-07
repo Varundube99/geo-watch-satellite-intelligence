@@ -1,8 +1,9 @@
 services:
   - type: web
-    name: geowatch-satellite-platform
+    name: geowatch-satellite-intelligence
     runtime: docker
     plan: free
+    region: oregon
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     envVars:

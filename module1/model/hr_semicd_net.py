@@ -7,10 +7,19 @@ import os
 import gc
 import json
 import base64
+import ctypes
 import urllib.request
 from collections import OrderedDict
 import numpy as np
 import cv2
+
+def _malloc_trim():
+    """Returns freed heap pages to the OS on glibc Linux (e.g. Render 512MB container)."""
+    if os.name == "posix":
+        try:
+            ctypes.CDLL("libc.so.6").malloc_trim(0)
+        except Exception:
+            pass
 
 try:
     import torch
@@ -87,7 +96,9 @@ if torch is not None:
         def forward(self, f1, f2):
             diff = torch.abs(f1 - f2)
             cat = torch.cat([f1, f2, diff], dim=1)
+            del diff
             feat = self.reduce(cat)
+            del cat
             feat = feat * self.ca(feat)
             feat = feat * self.sa(feat)
             return feat
@@ -195,13 +206,14 @@ if torch is not None:
             self.head_edge = nn.Conv2d(32, 1, kernel_size=1)
 
         def forward(self, m_s1, m_stem, m1, m2, m3, m4):
-            x = self.conv3(torch.cat([self.up4(m4), m3], dim=1))
-            x = self.conv2(torch.cat([self.up3(x), m2], dim=1))
-            x = self.conv1(torch.cat([self.up2(x), m1], dim=1))
-            x = self.conv_stem(torch.cat([self.up1(x), m_stem], dim=1))
-            features = self.conv_full(torch.cat([self.up0(x), m_s1], dim=1))
+            x = self.conv3(torch.cat([self.up4(m4), m3], dim=1)); del m3, m4
+            x = self.conv2(torch.cat([self.up3(x), m2], dim=1)); del m2
+            x = self.conv1(torch.cat([self.up2(x), m1], dim=1)); del m1
+            x = self.conv_stem(torch.cat([self.up1(x), m_stem], dim=1)); del m_stem
+            features = self.conv_full(torch.cat([self.up0(x), m_s1], dim=1)); del x, m_s1
             mask_logits = self.head_mask(features)
             edge_logits = self.head_edge(features)
+            del features
             return mask_logits, edge_logits
 
     class HRSemiCDNet(nn.Module):
@@ -219,14 +231,13 @@ if torch is not None:
         def forward(self, t1, t2):
             s1_1, stem_1, f1_1, f1_2, f1_3, f1_4 = self.encoder(t1)
             s1_2, stem_2, f2_1, f2_2, f2_3, f2_4 = self.encoder(t2)
-            m_s1 = self.fuse_s1(s1_1, s1_2)
-            m_stem = self.fuse_stem(stem_1, stem_2)
-            m1 = self.fuse1(f1_1, f2_1)
-            m2 = self.fuse2(f1_2, f2_2)
-            m3 = self.fuse3(f1_3, f2_3)
-            m4 = self.fuse4(f1_4, f2_4)
-            mask_logits, edge_logits = self.decoder(m_s1, m_stem, m1, m2, m3, m4)
-            return mask_logits, edge_logits
+            m_s1 = self.fuse_s1(s1_1, s1_2); del s1_1, s1_2
+            m_stem = self.fuse_stem(stem_1, stem_2); del stem_1, stem_2
+            m1 = self.fuse1(f1_1, f2_1); del f1_1, f2_1
+            m2 = self.fuse2(f1_2, f2_2); del f1_2, f2_2
+            m3 = self.fuse3(f1_3, f2_3); del f1_3, f2_3
+            m4 = self.fuse4(f1_4, f2_4); del f1_4, f2_4
+            return self.decoder(m_s1, m_stem, m1, m2, m3, m4)
 
 _PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -269,19 +280,34 @@ def _ensure_checkpoint_file(checkpoint_path):
         return None
 
     filename = os.path.basename(checkpoint_path)
-    os.makedirs(os.path.dirname(checkpoint_path), exist_ok=True)
+    target_path = checkpoint_path
+    if os.environ.get("RENDER"):
+        tmp_dir = "/tmp/geowatch_weights"
+        os.makedirs(tmp_dir, exist_ok=True)
+        target_path = os.path.join(tmp_dir, filename)
+        if os.path.exists(target_path):
+            return target_path
+    else:
+        os.makedirs(os.path.dirname(checkpoint_path), exist_ok=True)
+
     print(f"[HR-SemiCDNet] Fetching {filename} from Hugging Face Hub ({hf_repo})...")
+    tmp_dl = target_path + ".part"
     try:
-        from huggingface_hub import hf_hub_download
-        cached_file = hf_hub_download(repo_id=hf_repo, filename=filename)
-        return cached_file
-    except Exception:
+        url = f"https://huggingface.co/{hf_repo}/resolve/main/{filename}"
+        urllib.request.urlretrieve(url, tmp_dl)
+        os.replace(tmp_dl, target_path)
+        return target_path
+    except Exception as dl_err:
+        if os.path.exists(tmp_dl):
+            try:
+                os.remove(tmp_dl)
+            except Exception:
+                pass
         try:
-            url = f"https://huggingface.co/{hf_repo}/resolve/main/{filename}"
-            urllib.request.urlretrieve(url, checkpoint_path)
-            return checkpoint_path if os.path.exists(checkpoint_path) else None
+            from huggingface_hub import hf_hub_download
+            return hf_hub_download(repo_id=hf_repo, filename=filename)
         except Exception as e:
-            print(f"[HR-SemiCDNet] Failed to fetch {filename} from HF Hub: {e}")
+            print(f"[HR-SemiCDNet] Failed to fetch {filename} from HF Hub: {dl_err} / {e}")
             return None
 
 def get_hr_semicd_model(checkpoint_path=None, domain='urban', device='cpu'):
@@ -315,6 +341,7 @@ def get_hr_semicd_model(checkpoint_path=None, domain='urban', device='cpu'):
         while len(_MODEL_CACHE) >= MAX_CACHED_MODELS:
             _MODEL_CACHE.popitem(last=False)
             gc.collect()
+            _malloc_trim()
 
         model = HRSemiCDNet()
         try:
@@ -326,6 +353,7 @@ def get_hr_semicd_model(checkpoint_path=None, domain='urban', device='cpu'):
         model.eval()
         _MODEL_CACHE[cache_key] = model
         gc.collect()
+        _malloc_trim()
         print(f"[HR-SemiCDNet] Loaded [{domain_key.upper()}] weights from {os.path.basename(resolved_path)} (22,267,598 params)")
         return model
     except Exception as e:
@@ -413,18 +441,33 @@ def predict_deep_change_mask(t1_np, t2_np, domain='urban', threshold=None, devic
         prob_map = cleaned.astype(np.float32) / 255.0
         return t1_512, t2_512, (cleaned > 0).astype(np.uint8), prob_map
         
+    infer_size = int(os.environ.get("INFER_SIZE", "256" if os.environ.get("RENDER") else "512"))
+    t1_in = t1_512 if infer_size == 512 else cv2.resize(t1_512, (infer_size, infer_size))
+    t2_in = t2_512 if infer_size == 512 else cv2.resize(t2_512, (infer_size, infer_size))
+
     mean = np.array([0.485, 0.456, 0.406], dtype=np.float32)
     std = np.array([0.229, 0.224, 0.225], dtype=np.float32)
-    
-    t1_norm = (t1_512 / 255.0 - mean) / std
-    t2_norm = (t2_512 / 255.0 - mean) / std
-    
-    t1_t = torch.from_numpy(t1_norm).permute(2, 0, 1).unsqueeze(0).float().to(device)
-    t2_t = torch.from_numpy(t2_norm).permute(2, 0, 1).unsqueeze(0).float().to(device)
-    
-    with torch.no_grad():
+
+    t1_norm = ((t1_in.astype(np.float32) / 255.0) - mean) / std
+    t2_norm = ((t2_in.astype(np.float32) / 255.0) - mean) / std
+    del t1_in, t2_in
+
+    t1_t = torch.from_numpy(t1_norm).permute(2, 0, 1).unsqueeze(0).contiguous().to(device)
+    t2_t = torch.from_numpy(t2_norm).permute(2, 0, 1).unsqueeze(0).contiguous().to(device)
+    del t1_norm, t2_norm
+
+    with torch.inference_mode():
         mask_logits, _ = model(t1_t, t2_t)
-        prob = torch.sigmoid(mask_logits).squeeze().cpu().numpy()
-        binary_mask = (prob >= threshold).astype(np.uint8)
-        
+        prob = torch.sigmoid(mask_logits).squeeze().cpu().numpy().astype(np.float32)
+        del mask_logits
+    del t1_t, t2_t
+
+    if prob.shape[:2] != (512, 512):
+        prob = cv2.resize(prob, (512, 512), interpolation=cv2.INTER_LINEAR)
+    binary_mask = (prob >= threshold).astype(np.uint8)
+
+    if os.environ.get("RENDER"):
+        gc.collect()
+        _malloc_trim()
+
     return t1_512, t2_512, binary_mask, prob
